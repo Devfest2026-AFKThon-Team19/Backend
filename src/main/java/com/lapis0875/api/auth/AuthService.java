@@ -1,5 +1,7 @@
 package com.lapis0875.api.auth;
 
+import java.util.UUID;
+
 import com.lapis0875.api.common.EmailAlreadyRegisteredException;
 import com.lapis0875.api.security.JwtProvider;
 import com.lapis0875.api.user.User;
@@ -37,6 +39,13 @@ public class AuthService {
 		User user = users.findByEmail(request.email())
 				.filter(u -> passwordEncoder.matches(request.password(), u.getPasswordHash()))
 				.orElseThrow(() -> new BadCredentialsException("Invalid email or password"));
+		return TokenResponse.bearer(jwtProvider.issue(user), jwtProvider.expiresInSeconds());
+	}
+
+	@Transactional
+	public TokenResponse guest() {
+		String email = "guest-" + UUID.randomUUID() + "@guest.local";
+		User user = users.save(new User(email, passwordEncoder.encode(UUID.randomUUID().toString())));
 		return TokenResponse.bearer(jwtProvider.issue(user), jwtProvider.expiresInSeconds());
 	}
 }

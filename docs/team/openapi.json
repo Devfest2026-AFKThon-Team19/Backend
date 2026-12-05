@@ -108,6 +108,274 @@
         "security": []
       }
     },
+    "/api/auth/guest": {
+      "post": {
+        "tags": [
+          "auth-controller"
+        ],
+        "operationId": "guest",
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TokenResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": []
+      }
+    },
+    "/api/applications": {
+      "get": {
+        "tags": [
+          "application-controller"
+        ],
+        "summary": "List the caller's applications ordered by deadline",
+        "operationId": "list",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ApplicationSummaryResponse"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing/invalid/expired token",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "application-controller"
+        ],
+        "summary": "Analyze a job posting and memo and save an application",
+        "operationId": "create",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ApplicationCreateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApplicationResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing/invalid/expired token",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "AI service unavailable",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/applications/{id}/drafts": {
+      "post": {
+        "tags": [
+          "application-controller"
+        ],
+        "summary": "Save coaching answers and generate example drafts",
+        "operationId": "createDrafts",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DraftCreateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApplicationResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation or answer id error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing/invalid/expired token",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Application not found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "AI service unavailable",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/applications/{id}/status": {
+      "patch": {
+        "tags": [
+          "application-controller"
+        ],
+        "summary": "Update an application's status",
+        "operationId": "updateStatus",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StatusUpdateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApplicationResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid status or forbidden transition",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing/invalid/expired token",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Application not found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/me": {
       "get": {
         "tags": [
@@ -127,6 +395,68 @@
           },
           "401": {
             "description": "Missing/invalid/expired token",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/applications/{id}": {
+      "get": {
+        "tags": [
+          "application-controller"
+        ],
+        "summary": "Get a saved application",
+        "operationId": "get",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApplicationResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid application id",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing/invalid/expired token",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Application not found",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -208,6 +538,16 @@
             "items": {
               "$ref": "#/components/schemas/FieldError"
             }
+          },
+          "reason": {
+            "type": "string",
+            "description": "Present on 502 AI errors only",
+            "enum": [
+              "TIMEOUT",
+              "UPSTREAM_ERROR",
+              "INVALID_OUTPUT"
+            ],
+            "example": "TIMEOUT"
           }
         }
       },
@@ -266,6 +606,507 @@
           "accessToken",
           "expiresIn",
           "tokenType"
+        ]
+      },
+      "ApplicationCreateRequest": {
+        "type": "object",
+        "properties": {
+          "postingText": {
+            "type": "string",
+            "description": "The job posting as pasted",
+            "maxLength": 12000,
+            "minLength": 0
+          },
+          "memoText": {
+            "type": "string",
+            "description": "Unorganized resume/portfolio memo",
+            "maxLength": 12000,
+            "minLength": 0
+          },
+          "deadline": {
+            "type": "string",
+            "format": "date",
+            "description": "When set, wins over the extracted deadline"
+          }
+        },
+        "required": [
+          "memoText",
+          "postingText"
+        ]
+      },
+      "ApplicationResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "companyName": {
+            "type": "string"
+          },
+          "positionTitle": {
+            "type": "string"
+          },
+          "deadline": {
+            "type": "string",
+            "format": "date"
+          },
+          "deadlineSourceText": {
+            "type": "string",
+            "description": "A verbatim quote of the posting"
+          },
+          "daysLeft": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Null when deadline is null"
+          },
+          "ddayLabel": {
+            "type": "string",
+            "example": "D-7"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ANALYZED",
+              "DRAFTED",
+              "SUBMITTED"
+            ]
+          },
+          "statusLabel": {
+            "type": "string",
+            "example": "분석 완료"
+          },
+          "postingText": {
+            "type": "string"
+          },
+          "memoText": {
+            "type": "string"
+          },
+          "questions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/QuestionResponse"
+            }
+          },
+          "requirements": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RequirementResponse"
+            }
+          },
+          "cards": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ExperienceCardResponse"
+            }
+          },
+          "coachingQuestions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CoachingQuestionResponse"
+            }
+          },
+          "drafts": {
+            "type": "array",
+            "description": "Empty before drafts are requested",
+            "items": {
+              "$ref": "#/components/schemas/DraftResponse"
+            }
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "cards",
+          "coachingQuestions",
+          "createdAt",
+          "ddayLabel",
+          "drafts",
+          "id",
+          "memoText",
+          "postingText",
+          "questions",
+          "requirements",
+          "status",
+          "statusLabel",
+          "updatedAt"
+        ]
+      },
+      "CoachingQuestionResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "example": "cq1"
+          },
+          "cardId": {
+            "type": "string",
+            "example": "c1"
+          },
+          "field": {
+            "type": "string",
+            "enum": [
+              "SITUATION",
+              "ROLE",
+              "ACTION",
+              "RESULT"
+            ]
+          },
+          "fieldLabel": {
+            "type": "string",
+            "example": "결과"
+          },
+          "question": {
+            "type": "string"
+          },
+          "answer": {
+            "type": "string",
+            "description": "Filled by the drafts request"
+          }
+        },
+        "required": [
+          "cardId",
+          "field",
+          "fieldLabel",
+          "id",
+          "question"
+        ]
+      },
+      "DraftResponse": {
+        "type": "object",
+        "properties": {
+          "questionId": {
+            "type": "string",
+            "example": "q1"
+          },
+          "text": {
+            "type": "string",
+            "description": "sentences[].text joined with one space"
+          },
+          "sentences": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DraftSentenceResponse"
+            }
+          },
+          "charCountWithSpaces": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "charCountWithoutSpaces": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "charLimit": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Copied from the question"
+          },
+          "overLimit": {
+            "type": "boolean",
+            "description": "False when charLimit is null"
+          },
+          "shortened": {
+            "type": "boolean",
+            "description": "The shorten retry's text was adopted"
+          },
+          "blanks": {
+            "type": "array",
+            "description": "The X of every [빈칸: X] in text",
+            "items": {
+              "type": "string"
+            }
+          },
+          "coachingComments": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "blanks",
+          "charCountWithSpaces",
+          "charCountWithoutSpaces",
+          "coachingComments",
+          "overLimit",
+          "questionId",
+          "sentences",
+          "shortened",
+          "text"
+        ]
+      },
+      "DraftSentenceResponse": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string"
+          },
+          "sourceType": {
+            "type": "string",
+            "enum": [
+              "CARD",
+              "ANSWER",
+              "NONE"
+            ]
+          },
+          "sourceId": {
+            "type": "string",
+            "description": "c… or cq…; null for NONE"
+          },
+          "sourceLabel": {
+            "type": "string",
+            "description": "The card title, or 답변: + the start of the coaching question"
+          },
+          "verified": {
+            "type": "boolean"
+          },
+          "verifyNote": {
+            "type": "string",
+            "description": "Null when verified is true",
+            "enum": [
+              "NO_SOURCE",
+              "NUMBER_NOT_IN_SOURCE"
+            ]
+          },
+          "hasBlank": {
+            "type": "boolean",
+            "description": "The sentence contains [빈칸:"
+          }
+        },
+        "required": [
+          "hasBlank",
+          "sourceType",
+          "text",
+          "verified"
+        ]
+      },
+      "ExperienceCardResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "example": "c1"
+          },
+          "title": {
+            "type": "string"
+          },
+          "situation": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string"
+          },
+          "action": {
+            "type": "string"
+          },
+          "result": {
+            "type": "string"
+          },
+          "requirementIds": {
+            "type": "array",
+            "description": "Reverse of matchedCardIds",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "requirementIds",
+          "title"
+        ]
+      },
+      "QuestionResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "example": "q1"
+          },
+          "order": {
+            "type": "integer",
+            "format": "int32",
+            "description": "From 1"
+          },
+          "text": {
+            "type": "string"
+          },
+          "charLimit": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Null unless that number occurs in the posting"
+          },
+          "limitIncludesSpaces": {
+            "type": "boolean",
+            "description": "True unless the posting says 공백 제외"
+          },
+          "origin": {
+            "type": "string",
+            "enum": [
+              "POSTING",
+              "DEFAULT"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "limitIncludesSpaces",
+          "order",
+          "origin",
+          "text"
+        ]
+      },
+      "RequirementResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "example": "r1"
+          },
+          "text": {
+            "type": "string"
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "REQUIRED",
+              "PREFERRED"
+            ]
+          },
+          "matchedCardIds": {
+            "type": "array",
+            "description": "Empty: no matching experience",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "category",
+          "id",
+          "matchedCardIds",
+          "text"
+        ]
+      },
+      "AnswerRequest": {
+        "type": "object",
+        "properties": {
+          "coachingQuestionId": {
+            "type": "string",
+            "description": "A cq… id of this application",
+            "example": "cq1",
+            "minLength": 1
+          },
+          "answer": {
+            "type": "string",
+            "maxLength": 1000,
+            "minLength": 0
+          }
+        },
+        "required": [
+          "answer",
+          "coachingQuestionId"
+        ]
+      },
+      "DraftCreateRequest": {
+        "type": "object",
+        "properties": {
+          "answers": {
+            "type": "array",
+            "description": "An empty array is allowed",
+            "items": {
+              "$ref": "#/components/schemas/AnswerRequest"
+            },
+            "maxItems": 30,
+            "minItems": 0
+          }
+        },
+        "required": [
+          "answers"
+        ]
+      },
+      "StatusUpdateRequest": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "ANALYZED",
+              "DRAFTED",
+              "SUBMITTED"
+            ]
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "ApplicationSummaryResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "companyName": {
+            "type": "string"
+          },
+          "positionTitle": {
+            "type": "string"
+          },
+          "deadline": {
+            "type": "string",
+            "format": "date"
+          },
+          "daysLeft": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Null when deadline is null"
+          },
+          "ddayLabel": {
+            "type": "string",
+            "example": "D-7"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ANALYZED",
+              "DRAFTED",
+              "SUBMITTED"
+            ]
+          },
+          "statusLabel": {
+            "type": "string",
+            "example": "분석 완료"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "questionCount": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "required": [
+          "createdAt",
+          "ddayLabel",
+          "id",
+          "questionCount",
+          "status",
+          "statusLabel",
+          "updatedAt"
         ]
       }
     },
