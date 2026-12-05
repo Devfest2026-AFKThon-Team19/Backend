@@ -33,6 +33,33 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 		return problem;
 	}
 
+	/** 400 for service-level rule violations with a single {@code errors} entry. */
+	@ExceptionHandler(InvalidRequestException.class)
+	public ProblemDetail handleInvalidRequest(InvalidRequestException ex) {
+		ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, ex.getMessage());
+		problem.setTitle("Bad Request");
+		problem.setProperty("errors", List.of(new FieldErrorResponse(ex.field(), ex.getMessage())));
+		return problem;
+	}
+
+	/** 404 for a missing application id or another user's application. */
+	@ExceptionHandler(ApplicationNotFoundException.class)
+	public ProblemDetail handleApplicationNotFound(ApplicationNotFoundException ex) {
+		ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, ex.getMessage());
+		problem.setTitle("Application not found");
+		return problem;
+	}
+
+	/** 502 for AI provider failures with a {@code reason} property. */
+	@ExceptionHandler(AiUnavailableException.class)
+	public ProblemDetail handleAiUnavailable(AiUnavailableException ex) {
+		ProblemDetail problem = ProblemDetail.forStatusAndDetail(
+				HttpStatus.BAD_GATEWAY, "AI 응답을 받지 못했습니다. 잠시 후 다시 시도해 주세요.");
+		problem.setTitle("AI service unavailable");
+		problem.setProperty("reason", ex.reason().name());
+		return problem;
+	}
+
 	/** Bad credentials on login, and missing/invalid Bearer token (routed here from Security's entry point). */
 	@ExceptionHandler(AuthenticationException.class)
 	public ProblemDetail handleAuthentication(AuthenticationException ex) {
