@@ -1,4 +1,4 @@
-package com.hackathon.api.auth;
+package com.lapis0875.api.auth;
 
 import jakarta.validation.constraints.NotBlank;
 

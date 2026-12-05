@@ -10,7 +10,7 @@
 
 | 영역 | 선택 |
 | --- | --- |
-| 런타임 | Spring Boot 4.1, Java 21, Gradle(Kotlin DSL), 패키지 `com.hackathon.api` |
+| 런타임 | Spring Boot 4.1, Java 21, Gradle(Kotlin DSL), 패키지 `com.lapis0875.api` |
 | 인증 | Spring Security(stateless), jjwt 기반 JWT HS256, `PasswordEncoder`를 통한 BCrypt |
 | 데이터 | Spring Data JPA. 기본은 H2 인메모리, `postgres` 프로파일로 PostgreSQL |
 | API 문서 | springdoc OpenAPI: `/v3/api-docs`, `/swagger-ui.html` (프론트엔드가 여기서 TypeScript 타입을 생성) |
@@ -25,7 +25,7 @@ Java 21 필요. Gradle은 래퍼로 포함.
 
 ```bash
 ./gradlew bootRun   # http://localhost:8080 (H2 인메모리, 재시작 시 데이터 초기화)
-./gradlew test      # src/test/java/com/hackathon/api/AuthFlowTest.java
+./gradlew test      # src/test/java/com/lapis0875/api/AuthFlowTest.java
 ```
 
 빠른 확인:
@@ -66,14 +66,14 @@ SPRING_PROFILES_ACTIVE=postgres ./gradlew bootRun
 ## 프로젝트 구성
 
 ```
-src/main/java/com/hackathon/api/
+src/main/java/com/lapis0875/api/
 ├── ApiApplication.java
 ├── auth/      AuthController, AuthService, SignupRequest, LoginRequest, TokenResponse, UserResponse
 ├── user/      User(엔티티: id, email, passwordHash), UserRepository, MeController
 ├── security/  SecurityConfig, JwtProvider, JwtAuthFilter, AuthenticatedUser
 └── common/    GlobalExceptionHandler, EmailAlreadyRegisteredException, OpenApiConfig, ProblemDetailSchema
 src/main/resources/application.yml   default(H2)·postgres 프로파일
-src/test/java/com/hackathon/api/AuthFlowTest.java
+src/test/java/com/lapis0875/api/AuthFlowTest.java
 docs/auth-contract.md                FE/BE 공유 계약
 ```
 
@@ -102,7 +102,7 @@ docs/auth-contract.md                FE/BE 공유 계약
 5. 새 에러는 `common/`에 예외 클래스 추가 후 `GlobalExceptionHandler`에 `@ExceptionHandler` 한 개 추가.
 6. 테이블은 H2·Postgres 모두 Hibernate가 자동 생성(`ddl-auto`)하므로 해커톤 중 마이그레이션 불필요.
 
-패키지 이름 변경: `com.hackathon.api`를 전체 찾아바꾸기 한 뒤 `src/main/java/com/hackathon/api` 디렉터리를 옮기면 됩니다.
+패키지 이름 변경: `com.lapis0875.api`를 전체 찾아바꾸기 한 뒤 `src/main/java/com/lapis0875/api` 디렉터리를 옮기면 됩니다.
 
 ## 라이선스
 

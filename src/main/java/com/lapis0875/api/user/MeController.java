@@ -1,8 +1,8 @@
-package com.hackathon.api.user;
+package com.lapis0875.api.user;
 
-import com.hackathon.api.auth.UserResponse;
-import com.hackathon.api.common.ProblemDetailSchema;
-import com.hackathon.api.security.AuthenticatedUser;
+import com.lapis0875.api.auth.UserResponse;
+import com.lapis0875.api.common.ProblemDetailSchema;
+import com.lapis0875.api.security.AuthenticatedUser;
 
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;

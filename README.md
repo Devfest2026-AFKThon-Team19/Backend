@@ -10,7 +10,7 @@ Companion frontend: [hackathon-fe-vite](https://github.com/Lapis0875/hackathon-f
 
 | Area | Choice |
 | --- | --- |
-| Runtime | Spring Boot 4.1, Java 21, Gradle (Kotlin DSL), package `com.hackathon.api` |
+| Runtime | Spring Boot 4.1, Java 21, Gradle (Kotlin DSL), package `com.lapis0875.api` |
 | Auth | Spring Security (stateless), JWT HS256 via jjwt, BCrypt through `PasswordEncoder` |
 | Data | Spring Data JPA; H2 in-memory by default, `postgres` profile for PostgreSQL |
 | API docs | springdoc OpenAPI: `/v3/api-docs`, `/swagger-ui.html` (the frontend generates its TypeScript types from this) |
@@ -25,7 +25,7 @@ Requires Java 21. Gradle comes with the wrapper.
 
 ```bash
 ./gradlew bootRun   # http://localhost:8080 (H2 in-memory; data resets on restart)
-./gradlew test      # src/test/java/com/hackathon/api/AuthFlowTest.java
+./gradlew test      # src/test/java/com/lapis0875/api/AuthFlowTest.java
 ```
 
 Quick check:
@@ -66,14 +66,14 @@ Every other path requires `Authorization: Bearer <jwt>`. CORS allows `http://loc
 ## Project layout
 
 ```
-src/main/java/com/hackathon/api/
+src/main/java/com/lapis0875/api/
 ├── ApiApplication.java
 ├── auth/      AuthController, AuthService, SignupRequest, LoginRequest, TokenResponse, UserResponse
 ├── user/      User (entity: id, email, passwordHash), UserRepository, MeController
 ├── security/  SecurityConfig, JwtProvider, JwtAuthFilter, AuthenticatedUser
 └── common/    GlobalExceptionHandler, EmailAlreadyRegisteredException, OpenApiConfig, ProblemDetailSchema
 src/main/resources/application.yml   default (H2) and postgres profiles
-src/test/java/com/hackathon/api/AuthFlowTest.java
+src/test/java/com/lapis0875/api/AuthFlowTest.java
 docs/auth-contract.md                shared FE/BE contract
 ```
 
@@ -102,7 +102,7 @@ Add a domain (example: `post`):
 5. New error? Add an exception under `common/` and one `@ExceptionHandler` in `GlobalExceptionHandler`.
 6. Tables are created by Hibernate (`ddl-auto`) on both H2 and Postgres; no migrations needed during a hackathon.
 
-Rename the package: find-and-replace `com.hackathon.api`, then move `src/main/java/com/hackathon/api`.
+Rename the package: find-and-replace `com.lapis0875.api`, then move `src/main/java/com/lapis0875/api`.
 
 ## License
 

@@ -1,6 +1,6 @@
-package com.hackathon.api.auth;
+package com.lapis0875.api.auth;
 
-import com.hackathon.api.user.User;
+import com.lapis0875.api.user.User;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 

@@ -1,4 +1,4 @@
-package com.hackathon.api.common;
+package com.lapis0875.api.common;
 
 import java.util.List;
 

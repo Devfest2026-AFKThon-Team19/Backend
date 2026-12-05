@@ -1,4 +1,4 @@
-package com.hackathon.api.user;
+package com.lapis0875.api.user;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;

@@ -1,4 +1,4 @@
-package com.hackathon.api;
+package com.lapis0875.api;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;

@@ -1,4 +1,4 @@
-package com.hackathon.api.user;
+package com.lapis0875.api.user;
 
 import java.util.Optional;
 

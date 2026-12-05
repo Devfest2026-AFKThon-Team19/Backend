@@ -1,4 +1,4 @@
-package com.hackathon.api.security;
+package com.lapis0875.api.security;
 
 import java.nio.charset.StandardCharsets;
 import java.time.Instant;
@@ -6,7 +6,7 @@ import java.util.Date;
 
 import javax.crypto.SecretKey;
 
-import com.hackathon.api.user.User;
+import com.lapis0875.api.user.User;
 
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.JwtException;

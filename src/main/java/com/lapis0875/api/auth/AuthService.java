@@ -1,9 +1,9 @@
-package com.hackathon.api.auth;
+package com.lapis0875.api.auth;
 
-import com.hackathon.api.common.EmailAlreadyRegisteredException;
-import com.hackathon.api.security.JwtProvider;
-import com.hackathon.api.user.User;
-import com.hackathon.api.user.UserRepository;
+import com.lapis0875.api.common.EmailAlreadyRegisteredException;
+import com.lapis0875.api.security.JwtProvider;
+import com.lapis0875.api.user.User;
+import com.lapis0875.api.user.UserRepository;
 
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.crypto.password.PasswordEncoder;
