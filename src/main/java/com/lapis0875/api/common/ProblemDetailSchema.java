@@ -18,7 +18,8 @@ public record ProblemDetailSchema(
 		@Schema(example = "409") Integer status,
 		@Schema(example = "a@b.com is already registered") String detail,
 		@Schema(example = "/api/auth/signup") String instance,
-		@Schema(description = "Present on 400 validation errors only") List<FieldError> errors) {
+		@Schema(description = "Present on 400 validation errors only") List<FieldError> errors,
+		@Schema(description = "Present on 502 AI errors only", allowableValues = { "TIMEOUT", "UPSTREAM_ERROR", "INVALID_OUTPUT" }, example = "TIMEOUT") String reason) {
 
 	public record FieldError(
 			@Schema(requiredMode = REQUIRED, example = "password") String field,

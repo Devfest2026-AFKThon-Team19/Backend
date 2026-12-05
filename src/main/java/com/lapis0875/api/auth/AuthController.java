@@ -47,4 +47,11 @@ public class AuthController {
 	public TokenResponse login(@Valid @RequestBody LoginRequest request) {
 		return authService.login(request);
 	}
+
+	@PostMapping("/guest")
+	@ResponseStatus(HttpStatus.CREATED)
+	@ApiResponse(responseCode = "201", description = "Created")
+	public TokenResponse guest() {
+		return authService.guest();
+	}
 }
