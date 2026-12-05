@@ -5,15 +5,19 @@ Shared by `hackathon-be-spring` (server) and `hackathon-fe-vite` (client). Both 
 ## Ports / origins
 - BE: `http://localhost:8080`. All routes under `/api`.
 - FE dev: `http://localhost:5173`. Vite proxies `/api` → `http://localhost:8080` (so FE calls relative `/api/...`).
-- BE CORS: allow origin `http://localhost:5173`, methods GET/POST/PUT/PATCH/DELETE/OPTIONS, header `Authorization`, `Content-Type`.
+- BE CORS: allow origin patterns from `CORS_ALLOWED_ORIGINS` (comma-separated, default `http://localhost:5173`, supports patterns such as `https://*.vercel.app`), methods GET/POST/PUT/PATCH/DELETE/OPTIONS, headers `Authorization`, `Content-Type`.
 - OpenAPI: `GET /v3/api-docs` (JSON), Swagger UI at `/swagger-ui.html`. Both public (no auth).
 
 ## Auth
-- Bearer JWT, HS256, secret from env `JWT_SECRET` (dev default in `application.yml`, ≥32 bytes), expiry 24h (`JWT_EXPIRES_IN_SECONDS`, default 86400). Claims: `sub` = user id (string), `email`, `iat`, `exp`.
-- No refresh token. Client stores access token in `localStorage["accessToken"]`; on any 401 the client clears it and redirects to `/login`.
-- Public routes: `POST /api/auth/signup`, `POST /api/auth/login`, `/v3/api-docs/**`, `/swagger-ui/**`, `/swagger-ui.html`, `/actuator/health`. Everything else requires Bearer.
+- Bearer JWT, HS256, secret from env `JWT_SECRET` (dev default in `application.yml`, ≥32 bytes), expiry 24h by default (`JWT_EXPIRES_IN_SECONDS`, default `86400`; `604800` in Compose deployment). Claims: `sub` = user id (string), `email`, `iat`, `exp`.
+- No refresh token. Client stores access token in `localStorage["accessToken"]`. Guest-start screens call `POST /api/auth/guest` when no token is present and reissue a guest token once on 401; account-auth flows clear the token and redirect to `/login`.
+- Public routes: `POST /api/auth/guest`, `POST /api/auth/signup`, `POST /api/auth/login`, `/v3/api-docs/**`, `/swagger-ui/**`, `/swagger-ui.html`, `/actuator/health`. Everything else requires Bearer.
 
 ## Endpoints
+
+### POST /api/auth/guest
+Public, no request body. Creates a new guest `User` row with email `guest-<uuid>@guest.local` and a random BCrypt password hash (so a guest cannot log in with a password), then issues a Bearer JWT.
+- 201 → `{ "accessToken": "<jwt>", "tokenType": "Bearer", "expiresIn": 86400 }` (`expiresIn` matches `JWT_EXPIRES_IN_SECONDS`, `604800` in deployment)
 
 ### POST /api/auth/signup
 Request `application/json`:
@@ -46,7 +50,7 @@ RFC 9457 `application/problem+json`:
 Validation 400 additionally includes `"errors": [{ "field": "password", "message": "size must be between 8 and 72" }]`.
 
 ## Data model
-`User`: `id` (Long, identity), `email` (unique, not null), `passwordHash` (not null, BCrypt). Nothing else.
+`User`: `id` (Long, identity), `email` (unique, not null; guests use `guest-<uuid>@guest.local`), `passwordHash` (not null, BCrypt). Nothing else.
 
 ## Types the FE generates (from /v3/api-docs; schema names must match)
 - `SignupRequest { email: string; password: string }`

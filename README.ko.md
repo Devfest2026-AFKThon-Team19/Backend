@@ -17,7 +17,7 @@
 | 에러 | 모든 4xx/5xx는 RFC 9457 `application/problem+json`. 검증 400은 `errors[{field,message}]` 추가 |
 | 테스트 | 인증 계약 전체를 도는 `@SpringBootTest` + MockMvc 플로우 테스트 1개 |
 
-의도적으로 뺀 것: 리프레시 토큰, 권한(roles), 이메일 인증, Docker, CI, Lombok.
+의도적으로 뺀 것: 리프레시 토큰, 권한(roles), 이메일 인증, CI, Lombok.
 
 ## 실행
 
@@ -36,18 +36,82 @@ TOKEN=$(curl -s -X POST localhost:8080/api/auth/login -H 'Content-Type: applicat
 curl -s localhost:8080/api/me -H "Authorization: Bearer $TOKEN"
 ```
 
-PostgreSQL 사용:
+로컬 PostgreSQL 직접 실행(Docker 미사용):
 
 ```bash
-cp .env.example .env          # 값 수정
+cp .env.example .env          # OPENAI_API_KEY, JWT_SECRET 값 입력
 set -a; source .env; set +a
-SPRING_PROFILES_ACTIVE=postgres ./gradlew bootRun
+SPRING_PROFILES_ACTIVE=postgres DB_URL=jdbc:postgresql://localhost:5432/cheotjaso DB_USER=cheotjaso DB_PASSWORD="$POSTGRES_PASSWORD" ./gradlew bootRun
+```
+
+## 배포
+
+Docker Compose(`compose.yaml`, 프로젝트 이름 `cheotjaso`)로 Spring Boot 백엔드(`backend`)와 PostgreSQL 17(`db`, 영속 볼륨 `cheotjaso_pgdata`)을 함께 실행합니다.
+
+### 홈서버 배포 절차 (예: Proxmox VE VM/LXC)
+
+1. 서버에 Docker Engine과 Docker Compose v2를 설치하고 이 저장소를 클론합니다.
+2. Docker Compose를 실행하기 전에 **먼저 `.env.example`을 복사해 `.env`를 생성**합니다.
+
+   ```bash
+   cp .env.example .env
+   ```
+
+   `.env` 파일을 열어 필수 값을 채웁니다.
+   - `OPENAI_API_KEY`: OpenAI Responses API 키
+   - `JWT_SECRET`: 32바이트 이상 랜덤 시크릿 (예: `openssl rand -base64 48`)
+   - `POSTGRES_PASSWORD`: PostgreSQL 비밀번호 (예: `openssl rand -hex 16`)
+   - `JWT_EXPIRES_IN_SECONDS=604800`: `.env.example`에 7일로 기본 설정됨
+
+   선택 항목(`OPENAI_MODEL`, `OPENAI_REASONING_EFFORT`, `CORS_ALLOWED_ORIGINS`, `BE_PORT`)은 `application.yml`·`compose.yaml` 기본값을 그대로 쓸 경우 주석 처리 상태를 유지합니다. `SPRING_PROFILES_ACTIVE=postgres`, `DB_URL`, `DB_USER`, `DB_PASSWORD`, `AI_PROVIDER=openai`는 `compose.yaml`이 자동으로 주입합니다.
+
+   도메인·HTTPS·리버스 프록시는 호스트에서 구성합니다. 프론트엔드와 `/api`를 같은 오리진 리버스 프록시 뒤에 두면 `CORS_ALLOWED_ORIGINS`는 설정하지 않아도 되며, 분리된 오리진이면 `.env`에 프론트엔드 오리진을 지정합니다.
+
+3. **스택 시작**:
+
+   ```bash
+   docker compose up -d --build   # 최초 실행 또는 코드 변경 반영 시
+   # 코드 변경 없이 재기동할 때:
+   docker compose up -d
+   ```
+
+4. **헬스 체크**:
+
+   ```bash
+   docker compose ps
+   curl -s http://localhost:8080/actuator/health
+   # 정상 응답: {"status":"UP"}
+   ```
+
+### 업데이트
+
+```bash
+git pull origin main
+docker compose up -d --build
+curl -s http://localhost:8080/actuator/health
+```
+
+`docker compose down`은 네임드 볼륨 `cheotjaso_pgdata`를 보존합니다. DB 데이터를 삭제하려는 의도가 아니면 `-v` 옵션을 붙이지 마세요.
+
+### PostgreSQL 백업 및 복구
+
+SQL 덤프 백업:
+
+```bash
+docker compose exec -T db pg_dump -U cheotjaso -d cheotjaso > backup-$(date +%Y%m%d-%H%M%S).sql
+```
+
+SQL 덤프 복구:
+
+```bash
+cat backup-YYYYMMDD-HHMMSS.sql | docker compose exec -T db psql -U cheotjaso -d cheotjaso
 ```
 
 ## 엔드포인트
 
 | Method | Path | 인증 | 응답 |
 | --- | --- | --- | --- |
+| POST | `/api/auth/guest` | 공개 | 201 `{accessToken,tokenType,expiresIn}` |
 | POST | `/api/auth/signup` | 공개 | 201 `{id,email}` · 400 · 409 |
 | POST | `/api/auth/login` | 공개 | 200 `{accessToken,tokenType,expiresIn}` · 401 |
 | GET | `/api/me` | Bearer | 200 `{id,email}` · 401 |
@@ -59,9 +123,15 @@ SPRING_PROFILES_ACTIVE=postgres ./gradlew bootRun
 
 | 변수 | 기본값 | 설명 |
 | --- | --- | --- |
-| `JWT_SECRET` | `application.yml`의 DEV ONLY 값 | 32바이트 이상. 배포 전 반드시 교체 |
-| `JWT_EXPIRES_IN_SECONDS` | `86400` | 토큰 만료(초) |
-| `DB_URL` / `DB_USER` / `DB_PASSWORD` | `.env.example` 참고 | `postgres` 프로파일에서만 사용 |
+| `OPENAI_API_KEY` | 비어 있음 (`openai` 시 필수) | `.env`로 `backend`에 전달. `AI_PROVIDER=openai`일 때 비어 있으면 기동 실패 |
+| `OPENAI_MODEL` | `gpt-6-luna` | `.env` 선택 오버라이드 |
+| `OPENAI_REASONING_EFFORT` | `low` | `.env` 선택 오버라이드 (`none`, `low`, `medium`, `high`, `xhigh`, `max`) |
+| `JWT_SECRET` | `application.yml`의 DEV ONLY 값 | 32바이트 이상. 배포 전 `.env`에서 반드시 교체 |
+| `JWT_EXPIRES_IN_SECONDS` | `86400` (`.env.example`은 `604800`) | 토큰 만료(초) |
+| `CORS_ALLOWED_ORIGINS` | `http://localhost:5173` | 선택. 쉼표 구분 오리진 패턴 (예: `https://*.vercel.app`) |
+| `POSTGRES_PASSWORD` | Compose 실행 시 필수 | `compose.yaml`이 `db`와 `backend`(`DB_PASSWORD`)에 함께 주입 |
+| `BE_PORT` | `8080` | 선택. `compose.yaml`에서 컨테이너 `8080`에 매핑할 호스트 포트 |
+| `SPRING_PROFILES_ACTIVE` / `DB_URL` / `DB_USER` / `DB_PASSWORD` / `AI_PROVIDER` | `compose.yaml`에서 지정 | Docker Compose가 `postgres`·`openai`로 자동 설정. `.env`에 넣지 않음 |
 
 ## 프로젝트 구성
 
