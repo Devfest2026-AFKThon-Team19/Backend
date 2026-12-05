@@ -108,6 +108,27 @@
         "security": []
       }
     },
+    "/api/auth/guest": {
+      "post": {
+        "tags": [
+          "auth-controller"
+        ],
+        "operationId": "guest",
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TokenResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": []
+      }
+    },
     "/api/me": {
       "get": {
         "tags": [
@@ -208,6 +229,16 @@
             "items": {
               "$ref": "#/components/schemas/FieldError"
             }
+          },
+          "reason": {
+            "type": "string",
+            "description": "Present on 502 AI errors only",
+            "enum": [
+              "TIMEOUT",
+              "UPSTREAM_ERROR",
+              "INVALID_OUTPUT"
+            ],
+            "example": "TIMEOUT"
           }
         }
       },
