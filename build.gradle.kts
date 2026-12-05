@@ -37,4 +37,5 @@ dependencies {
 
 tasks.withType<Test> {
 	useJUnitPlatform()
+	environment("AI_PROVIDER", "fake")
 }
