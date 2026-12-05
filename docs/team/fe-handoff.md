@@ -25,7 +25,7 @@ FE 담당 3명이 함께 보는 문서다. BE는 팀장 혼자 로컬에서 AI �
 | `specs/validation.md` | 입력 검증 규칙(서버가 기준이라 FE는 미리 검증하지 않음) |
 | `specs/events.md` | AI 대기 시간과 실패 동작 |
 | `specs/erd.md` | 저장 데이터 구조(참고용) |
-| `openapi.json` | BE `/v3/api-docs` 최신본. `/api/applications` 엔드포인트는 BE 서비스 단계가 끝나는 구현 약 1시간 30분 시점부터 들어간다 |
+| `openapi.json` | BE `/v3/api-docs` 최신본. 웨이브가 끝날 때마다 갱신된다. `/api/applications` 엔드포인트는 BE 서비스 단계가 끝나는 약 16:40부터 들어간다 |
 
 ## 3. 3명 분할
 파일 하나는 한 사람만 고친다. 다른 사람 파일을 바꿔야 하면 그 담당자에게 요청한다.
@@ -71,7 +71,7 @@ export function countWithoutSpaces(text: string): number
 
 ## 5. 실제 BE로 붙이기
 - **로컬, 키 없이:** Backend 저장소를 clone하고(Java 21 필요) `AI_PROVIDER=fake ./gradlew bootRun`을 실행한다. FE는 `pnpm dev`(`/api` → 8080 프록시)로 띄운다. fake는 결정적 가짜 AI라 화면 연결 확인에만 쓴다.
-- **배포된 BE:** 팀장이 홈 서버에 올린 뒤 URL을 공유한다(구현 약 2시간 시점). 실제 AI 결과는 이때 확인한다.
+- **배포된 BE:** 팀장이 홈 서버에 올린 뒤 URL을 공유한다(약 16:45). 실제 AI 결과는 이때 확인한다.
 
 ## 6. 심사 로봇 규칙 (어기면 A 점수 손실)
 - 모든 `input`과 `textarea`에 placeholder를 넣는다. 로봇은 label을 읽지 못한다.
@@ -81,15 +81,16 @@ export function countWithoutSpaces(text: string): number
 - 390px 폭에서 레이아웃이 깨지지 않아야 하고, 콘솔 에러는 0개.
 - 더미 문구(lorem 등)를 쓰지 않는다. 예시 데이터에는 `[예시]` 표시가 이미 있다.
 
-## 7. 일정 (구현 3시간 기준)
-| 시점 | FE-A | FE-B | FE-C |
+## 7. 일정 (오늘 15:22 시작, 구현 마감 17:30, 제출 마감 18:00)
+| 시각 | FE-A | FE-B | FE-C |
 |---|---|---|---|
-| 0:00–0:20 | 저장소, 골격, 훅·타입·라벨 시그니처 push | 계약 읽기 | 계약 읽기 |
-| 0:20–1:30 | MSW 전체, `StartPage`, 게스트 토큰·401 처리 | 코칭 화면 (MSW) | `DraftSection`, `charCount`, 지원 현황 (MSW) |
-| 1:30–2:15 | `openapi.json`으로 타입 생성, fake BE 연동 확인 | fake BE 연동 확인 | fake BE 연동 확인 |
-| 2:15–2:30 | FE 배포, 실제 BE 연결 | 버그 수정 | 버그 수정 |
-| 2:30 | 기능 동결: 새 기능 금지 | | |
-| 2:30–3:00 | 로봇 3단계 리허설, 390px 캡처 | 버그 수정 | 버그 수정 |
+| 15:30–15:50 | 저장소, 골격, 훅·타입·라벨 시그니처 push | 계약 읽기 | 계약 읽기 |
+| 15:50–16:40 | MSW 전체, `StartPage`, 게스트 토큰·401 처리 | 코칭 화면 (MSW) | `DraftSection`, `charCount`, 지원 현황 (MSW) |
+| 16:40–17:00 | `openapi.json`으로 타입 생성, fake BE 또는 배포 BE 연동 | 실제 API 연동 확인 | 실제 API 연동 확인 |
+| 17:00–17:09 | FE 배포 | 버그 수정 | 버그 수정 |
+| 17:09 | 기능 동결: 새 기능 금지 | | |
+| 17:09–17:30 | 로봇 3단계 리허설, 390px 캡처 | 버그 수정 | 버그 수정 |
+| 17:30–18:00 | 발표 대본 최종본, 제출 | 기획서 `【】` 칸 채우기 지원 | 기획서 `【】` 칸 채우기 |
 
 ## 8. 브랜치와 병합
 - 각자 `feat/<이름>` 브랜치에서 작업하고 PR로 `main`에 병합한다. 병합 전에 `pnpm typecheck && pnpm lint && pnpm test && pnpm build`를 통과시킨다.
